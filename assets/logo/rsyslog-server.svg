@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>rsyslog-server</title>
+
+  <defs>
+    <linearGradient id="hexBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1f2733"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+
+    <linearGradient id="rustGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff8c2a"/>
+      <stop offset="60%" stop-color="#f06b14"/>
+      <stop offset="100%" stop-color="#d94e0a"/>
+    </linearGradient>
+
+    <linearGradient id="rustGradMid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef7a1f"/>
+      <stop offset="100%" stop-color="#c4480a"/>
+    </linearGradient>
+
+    <linearGradient id="rustGradLow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a8541a"/>
+      <stop offset="100%" stop-color="#7a3008"/>
+    </linearGradient>
+
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ff7a18" stop-opacity="0.20"/>
+      <stop offset="65%" stop-color="#ff7a18" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="scanlines" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="transparent"/>
+      <rect width="6" height="1" fill="#ffffff" opacity="0.025"/>
+    </pattern>
+
+    <filter id="barShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dx="0" dy="6" result="off"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.5"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <clipPath id="hexClip">
+      <polygon points="512,64 886,276 886,748 512,960 138,748 138,276"/>
+    </clipPath>
+  </defs>
+
+  <!-- HEX SHIELD -->
+  <g>
+    <polygon points="512,64 886,276 886,748 512,960 138,748 138,276"
+             fill="url(#hexBg)"
+             stroke="#ff7a18"
+             stroke-width="10"
+             stroke-linejoin="round"/>
+
+    <g clip-path="url(#hexClip)">
+      <rect x="0" y="0" width="1024" height="1024" fill="url(#scanlines)"/>
+      <polygon points="512,108 848,298 848,726 512,916 176,726 176,298"
+               fill="none"
+               stroke="#ff7a18"
+               stroke-opacity="0.18"
+               stroke-width="2"/>
+      <circle cx="512" cy="512" r="380" fill="url(#centerGlow)"/>
+    </g>
+  </g>
+
+  <!-- LOG-STREAM MARK: arrow-shaped log lines as single paths -->
+  <g filter="url(#barShadow)">
+    <path d="M 274 358 L 720 358 L 768 392 L 720 426 L 274 426 A 16 16 0 0 1 274 358 Z" fill="url(#rustGrad)"/>
+    <path d="M 274 480 L 612 480 L 660 514 L 612 548 L 274 548 A 16 16 0 0 1 274 480 Z" fill="url(#rustGradMid)"/>
+    <path d="M 274 602 L 504 602 L 552 636 L 504 670 L 274 670 A 16 16 0 0 1 274 602 Z" fill="url(#rustGradLow)"/>
+  </g>
+
+  <!-- Status LED — sized to survive downscale to 32px favicon -->
+  <g>
+    <circle cx="826" cy="392" r="32" fill="#0d1117"/>
+    <circle cx="826" cy="392" r="20" fill="#22c55e"/>
+    <circle cx="826" cy="392" r="10" fill="#86efac"/>
+  </g>
+</svg>

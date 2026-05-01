@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /do-not-upload-to-gh-pages/
+
+Sitemap: https://rsyslog-server.github.io/sitemap.xml

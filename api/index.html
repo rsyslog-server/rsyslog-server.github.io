@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Reference — rsyslog-server</title>
+<meta name="description" content="Complete API reference for rsyslog-server: health checks, Prometheus metrics, and message formats.">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/logo/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo/favicon-16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <img src="/assets/logo/rsyslog-server.svg" alt="" />
+      <span>rsyslog<span class="accent">-</span>server</span>
+    </a>
+    <div class="nav-links">
+      <a href="/#features">Features</a>
+      <a href="/#transports">Transports</a>
+      <a href="/#quickstart">Quick Start</a>
+      <a href="/api/" class="active">API</a>
+      <a href="/config/">Config</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server" class="nav-cta" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="docs">
+
+  <aside class="docs-sidebar">
+    <h4>Overview</h4>
+    <a href="#base-urls">Base URLs</a>
+    <a href="#endpoints">Endpoint summary</a>
+
+    <h4>Health</h4>
+    <a href="#healthz">GET /healthz</a>
+    <a href="#readyz">GET /readyz</a>
+
+    <h4>Metrics</h4>
+    <a href="#metrics">GET /metrics</a>
+    <a href="#metric-list">Available metrics</a>
+    <a href="#example-output">Example output</a>
+
+    <h4>Messages</h4>
+    <a href="#rfc5424">RFC 5424 format</a>
+    <a href="#rfc3164">RFC 3164 format</a>
+
+    <h4>Integrations</h4>
+    <a href="#kubernetes">Kubernetes</a>
+    <a href="#docker">Docker Compose</a>
+    <a href="#prometheus">Prometheus scrape</a>
+  </aside>
+
+  <article class="docs-content">
+
+    <div class="eyebrow">// API reference</div>
+    <h1>HTTP API</h1>
+    <p>Three unauthenticated HTTP endpoints power health checks and observability. Plug them into Kubernetes probes, Prometheus, your alerting stack, or all of the above.</p>
+
+    <h2 id="base-urls">Base URLs</h2>
+    <table>
+      <thead><tr><th>Service</th><th>Default URL</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Health</td><td><code>http://0.0.0.0:9501</code></td><td>Liveness &amp; readiness probes</td></tr>
+        <tr><td>Metrics</td><td><code>http://0.0.0.0:9500/metrics</code></td><td>Prometheus exposition format</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="endpoints">Endpoint summary</h2>
+    <table>
+      <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th><th>Auth</th></tr></thead>
+      <tbody>
+        <tr><td><code>/healthz</code></td><td>GET</td><td>Liveness check</td><td>None</td></tr>
+        <tr><td><code>/readyz</code></td><td>GET</td><td>Readiness check</td><td>None</td></tr>
+        <tr><td><code>/metrics</code></td><td>GET</td><td>Prometheus metrics</td><td>None</td></tr>
+      </tbody>
+    </table>
+    <blockquote>All endpoints are unauthenticated by default. Use a firewall, network policy, or reverse proxy if exposure beyond the cluster is undesirable.</blockquote>
+
+    <!-- HEALTHZ -->
+    <h2 id="healthz">Liveness</h2>
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="endpoint-path">/healthz</span>
+        <span class="status-pill ok">200 OK</span>
+      </div>
+      <p class="endpoint-desc">Returns 200 OK while the server process is alive. Use this for the Kubernetes liveness probe — failure should restart the pod.</p>
+    </div>
+
+    <h4>Request</h4>
+<pre><code>GET /healthz HTTP/1.1
+Host: localhost:9501</code></pre>
+
+    <h4>Response — 200 OK</h4>
+<pre><code><span class="tok-c">// Content-Type: application/json</span>
+{
+  <span class="tok-key">"status"</span>: <span class="tok-s">"ok"</span>,
+  <span class="tok-key">"timestamp"</span>: <span class="tok-s">"2024-04-01T12:00:00Z"</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-s">"0.1.0"</span>,
+  <span class="tok-key">"uptime_seconds"</span>: <span class="tok-n">3600</span>
+}</code></pre>
+
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>status</code></td><td>string</td><td>Always <code>"ok"</code> for liveness</td></tr>
+        <tr><td><code>timestamp</code></td><td>string</td><td>Current server time (RFC 3339)</td></tr>
+        <tr><td><code>version</code></td><td>string</td><td>Server version (from <code>CARGO_PKG_VERSION</code>)</td></tr>
+        <tr><td><code>uptime_seconds</code></td><td>u64</td><td>Seconds since server start</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Example</h4>
+<pre><code>curl -s http://localhost:9501/healthz | jq .</code></pre>
+
+    <!-- READYZ -->
+    <h2 id="readyz">Readiness</h2>
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="endpoint-path">/readyz</span>
+        <div class="status-row">
+          <span class="status-pill ok">200 OK</span>
+          <span class="status-pill err">503 Service Unavailable</span>
+        </div>
+      </div>
+      <p class="endpoint-desc">Returns 200 only when every configured subsystem reports healthy, otherwise 503 with the list of failing checks. Use this for the Kubernetes readiness probe to gate traffic.</p>
+    </div>
+
+    <h4>Response — 200 OK</h4>
+<pre><code>{
+  <span class="tok-key">"status"</span>: <span class="tok-s">"ok"</span>,
+  <span class="tok-key">"timestamp"</span>: <span class="tok-s">"2024-04-01T12:00:00Z"</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-s">"0.1.0"</span>,
+  <span class="tok-key">"uptime_seconds"</span>: <span class="tok-n">3600</span>
+}</code></pre>
+
+    <h4>Response — 503 Service Unavailable</h4>
+<pre><code>{
+  <span class="tok-key">"status"</span>: <span class="tok-s">"error"</span>,
+  <span class="tok-key">"failed_checks"</span>: [<span class="tok-s">"udp_listener"</span>, <span class="tok-s">"metrics"</span>]
+}</code></pre>
+
+    <h4>Checks performed</h4>
+    <ul>
+      <li>UDP listener</li>
+      <li>TCP listener</li>
+      <li>TLS listener</li>
+      <li>File output</li>
+      <li>OpenSearch output</li>
+      <li>Metrics export</li>
+    </ul>
+
+    <h4>Example</h4>
+<pre><code><span class="tok-c"># success</span>
+curl -s http://localhost:9501/readyz | jq .
+
+<span class="tok-c"># failure (returns 503)</span>
+curl -s -w <span class="tok-s">"%{http_code}"</span> http://localhost:9501/readyz</code></pre>
+
+    <!-- METRICS -->
+    <h2 id="metrics">Prometheus metrics</h2>
+    <div class="endpoint">
+      <div class="endpoint-head">
+        <span class="method get">GET</span>
+        <span class="endpoint-path">/metrics</span>
+        <span class="status-pill ok">200 OK</span>
+      </div>
+      <p class="endpoint-desc">Exposes server metrics in Prometheus text exposition format. Scrape it like any other exporter.</p>
+    </div>
+
+    <h4>Request</h4>
+<pre><code>GET /metrics HTTP/1.1
+Host: localhost:9500</code></pre>
+
+    <p><strong>Content-Type:</strong> <code>text/plain; version=0.0.4; charset=utf-8</code></p>
+
+    <h2 id="metric-list">Available metrics</h2>
+
+    <h3>Message metrics</h3>
+    <table>
+      <thead><tr><th>Metric</th><th>Type</th><th>Description</th><th>Labels</th></tr></thead>
+      <tbody>
+        <tr><td><code>syslog_messages_received_total</code></td><td>Counter</td><td>Total messages received</td><td>—</td></tr>
+        <tr><td><code>syslog_messages_parsed_total</code></td><td>Counter</td><td>Total messages parsed successfully</td><td>—</td></tr>
+        <tr><td><code>syslog_messages_output_total</code></td><td>Counter</td><td>Messages written to outputs</td><td><code>output</code></td></tr>
+        <tr><td><code>syslog_messages_dropped_total</code></td><td>Counter</td><td>Messages dropped</td><td><code>reason</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Connection metrics</h3>
+    <table>
+      <thead><tr><th>Metric</th><th>Type</th><th>Description</th><th>Labels</th></tr></thead>
+      <tbody>
+        <tr><td><code>syslog_connections_total</code></td><td>Counter</td><td>Total connections</td><td>—</td></tr>
+        <tr><td><code>syslog_connections_active</code></td><td>Gauge</td><td>Current active connections</td><td>—</td></tr>
+        <tr><td><code>syslog_connection_errors_total</code></td><td>Counter</td><td>Connection errors</td><td>—</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Parse &amp; TLS metrics</h3>
+    <table>
+      <thead><tr><th>Metric</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>syslog_parse_errors_total</code></td><td>Counter</td><td>Parse errors</td></tr>
+        <tr><td><code>syslog_tls_handshakes_total</code></td><td>Counter</td><td>TLS handshakes</td></tr>
+        <tr><td><code>syslog_tls_handshake_errors_total</code></td><td>Counter</td><td>TLS handshake errors</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Throughput &amp; uptime</h3>
+    <table>
+      <thead><tr><th>Metric</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>syslog_bytes_received_total</code></td><td>Counter</td><td>Bytes received</td></tr>
+        <tr><td><code>syslog_bytes_sent_total</code></td><td>Counter</td><td>Bytes sent (forward output)</td></tr>
+        <tr><td><code>syslog_uptime_seconds</code></td><td>Gauge</td><td>Server uptime in seconds</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="example-output">Example output</h2>
+<pre><code><span class="tok-c"># HELP syslog_messages_received_total Total messages received</span>
+<span class="tok-c"># TYPE syslog_messages_received_total counter</span>
+syslog_messages_received_total <span class="tok-n">1234</span>
+
+<span class="tok-c"># HELP syslog_messages_parsed_total Total messages parsed successfully</span>
+<span class="tok-c"># TYPE syslog_messages_parsed_total counter</span>
+syslog_messages_parsed_total <span class="tok-n">1200</span>
+
+<span class="tok-c"># HELP syslog_messages_output_total Total messages sent to outputs</span>
+<span class="tok-c"># TYPE syslog_messages_output_total counter</span>
+syslog_messages_output_total{output=<span class="tok-s">"stdout"</span>} <span class="tok-n">500</span>
+syslog_messages_output_total{output=<span class="tok-s">"file"</span>}   <span class="tok-n">700</span>
+
+<span class="tok-c"># HELP syslog_connections_active Current active connections</span>
+<span class="tok-c"># TYPE syslog_connections_active gauge</span>
+syslog_connections_active <span class="tok-n">42</span>
+
+<span class="tok-c"># HELP syslog_uptime_seconds Server uptime in seconds</span>
+<span class="tok-c"># TYPE syslog_uptime_seconds gauge</span>
+syslog_uptime_seconds <span class="tok-n">3600</span></code></pre>
+
+    <h4>Naming conventions</h4>
+    <ul>
+      <li>All metrics carry the <code>syslog_</code> prefix.</li>
+      <li>Counters end in <code>_total</code>.</li>
+      <li>Gauges end in <code>_seconds</code>, <code>_bytes</code>, or <code>_info</code>.</li>
+      <li>Labels use snake_case: <code>output</code>, <code>reason</code>, <code>facility</code>, <code>severity</code>.</li>
+    </ul>
+
+    <!-- MESSAGE FORMATS -->
+    <h2 id="rfc5424">RFC 5424 message format</h2>
+<pre><code>&lt;PRI&gt;VERSION SP TIMESTAMP SP HOSTNAME SP APP-NAME SP PROCID SP MSGID SP [SD-ID PARAMS] SP MSG</code></pre>
+    <h4>Example</h4>
+<pre><code>&lt;34&gt;1 2024-04-01T12:00:00Z myhost myapp 1234 MSG-ID [test@32473 key=<span class="tok-s">"value"</span>] Test message</code></pre>
+
+    <h2 id="rfc3164">RFC 3164 message format</h2>
+<pre><code>&lt;PRI&gt;TIMESTAMP SP HOSTNAME SP APP-NAME[PROCID]: MSG</code></pre>
+    <h4>Example</h4>
+<pre><code>&lt;13&gt;Apr  1 12:00:00 myhost myapp[1234]: Test message</code></pre>
+
+    <!-- INTEGRATIONS -->
+    <h2 id="kubernetes">Kubernetes probes</h2>
+<pre><code><span class="tok-key">apiVersion</span>: v1
+<span class="tok-key">kind</span>: Pod
+<span class="tok-key">spec</span>:
+  <span class="tok-key">containers</span>:
+    - <span class="tok-key">name</span>: rsyslog-server
+      <span class="tok-key">livenessProbe</span>:
+        <span class="tok-key">httpGet</span>:
+          <span class="tok-key">path</span>: /healthz
+          <span class="tok-key">port</span>: <span class="tok-n">9501</span>
+        <span class="tok-key">initialDelaySeconds</span>: <span class="tok-n">5</span>
+        <span class="tok-key">periodSeconds</span>: <span class="tok-n">10</span>
+      <span class="tok-key">readinessProbe</span>:
+        <span class="tok-key">httpGet</span>:
+          <span class="tok-key">path</span>: /readyz
+          <span class="tok-key">port</span>: <span class="tok-n">9501</span>
+        <span class="tok-key">initialDelaySeconds</span>: <span class="tok-n">5</span>
+        <span class="tok-key">periodSeconds</span>: <span class="tok-n">5</span></code></pre>
+
+    <h2 id="docker">Docker Compose healthcheck</h2>
+<pre><code><span class="tok-key">services</span>:
+  <span class="tok-key">rsyslog-server</span>:
+    <span class="tok-key">image</span>: rsyslog-server:latest
+    <span class="tok-key">healthcheck</span>:
+      <span class="tok-key">test</span>: [<span class="tok-s">"CMD"</span>, <span class="tok-s">"curl"</span>, <span class="tok-s">"-f"</span>, <span class="tok-s">"http://localhost:9501/healthz"</span>]
+      <span class="tok-key">interval</span>: 30s
+      <span class="tok-key">timeout</span>: 5s
+      <span class="tok-key">retries</span>: <span class="tok-n">3</span>
+      <span class="tok-key">start_period</span>: 10s</code></pre>
+
+    <h2 id="prometheus">Prometheus scrape config</h2>
+<pre><code><span class="tok-key">scrape_configs</span>:
+  - <span class="tok-key">job_name</span>: <span class="tok-s">'rsyslog-server'</span>
+    <span class="tok-key">static_configs</span>:
+      - <span class="tok-key">targets</span>: [<span class="tok-s">'localhost:9500'</span>]
+    <span class="tok-key">scrape_interval</span>: 15s</code></pre>
+
+    <div style="margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap;">
+      <a href="/config/" class="btn btn-ghost">Configuration reference →</a>
+      <a href="/" class="btn btn-ghost">← Back to home</a>
+    </div>
+
+  </article>
+</div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="brand">
+        <img src="/assets/logo/rsyslog-server.svg" alt="" />
+        <span>rsyslog<span class="accent">-</span>server</span>
+      </a>
+      <p>A modern, RFC-compliant syslog server written in Rust.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Docs</h4>
+      <a href="/api/">API reference</a>
+      <a href="/config/">Configuration</a>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <a href="https://github.com/rsyslog-server/rsyslog-server" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server/issues" target="_blank" rel="noopener">Issues</a>
+    </div>
+    <div class="footer-col">
+      <h4>Standards</h4>
+      <a href="https://www.rfc-editor.org/rfc/rfc5424" target="_blank" rel="noopener">RFC 5424</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc5425" target="_blank" rel="noopener">RFC 5425</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc6587" target="_blank" rel="noopener">RFC 6587</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>// rsyslog-server — Apache 2.0</span>
+    <span>built with <span style="color: var(--accent);">Rust</span></span>
+  </div>
+</footer>
+
+<script>
+  // Sidebar active link tracking
+  const links = document.querySelectorAll('.docs-sidebar a');
+  const headings = [...document.querySelectorAll('.docs-content [id]')];
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+      }
+    });
+  }, { rootMargin: '-100px 0px -70% 0px' });
+  headings.forEach(h => observer.observe(h));
+</script>
+</body>
+</html>

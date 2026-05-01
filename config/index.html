@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuration Reference — rsyslog-server</title>
+<meta name="description" content="Complete configuration reference for rsyslog-server: listeners, outputs, monitoring, rate limiting, and more.">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/logo/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo/favicon-16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <img src="/assets/logo/rsyslog-server.svg" alt="" />
+      <span>rsyslog<span class="accent">-</span>server</span>
+    </a>
+    <div class="nav-links">
+      <a href="/#features">Features</a>
+      <a href="/#transports">Transports</a>
+      <a href="/#quickstart">Quick Start</a>
+      <a href="/api/">API</a>
+      <a href="/config/" class="active">Config</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server" class="nav-cta" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="docs">
+
+  <aside class="docs-sidebar">
+    <h4>Core</h4>
+    <a href="#server">Server</a>
+    <a href="#logging">Logging</a>
+    <a href="#timezone">Timezone</a>
+
+    <h4>Listeners</h4>
+    <a href="#udp">UDP</a>
+    <a href="#tcp">TCP</a>
+    <a href="#tls">TLS</a>
+    <a href="#relp">RELP</a>
+
+    <h4>Outputs</h4>
+    <a href="#file">File</a>
+    <a href="#stdout">Stdout</a>
+    <a href="#opensearch">OpenSearch</a>
+    <a href="#forward">Forward</a>
+
+    <h4>Operations</h4>
+    <a href="#monitoring">Monitoring</a>
+    <a href="#rate-limiting">Rate limiting</a>
+    <a href="#variables">Variable expansion</a>
+
+    <h4>Examples</h4>
+    <a href="#example-minimal">Minimal UDP</a>
+    <a href="#example-full">Full TLS + OpenSearch</a>
+  </aside>
+
+  <article class="docs-content">
+
+    <div class="eyebrow">// Configuration reference</div>
+    <h1>config.yaml</h1>
+    <p>The single source of truth for your rsyslog-server. Every option, every default, every example. Variable expansion is supported throughout — see <a href="#variables">Variable expansion</a>.</p>
+
+    <!-- SERVER -->
+    <h2 id="server">Server</h2>
+<pre><code><span class="tok-key">server</span>:
+  <span class="tok-key">hostname</span>: <span class="tok-s">"rsyslog-server.local"</span>  <span class="tok-c"># Server hostname for messages</span>
+  <span class="tok-key">process_id</span>: <span class="tok-s">"$$"</span>                  <span class="tok-c"># Process ID (use $$ for actual PID)</span></code></pre>
+
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>hostname</code></td><td>string</td><td><code>"localhost"</code></td><td>Server hostname</td></tr>
+        <tr><td><code>process_id</code></td><td>string</td><td><code>"$$"</code></td><td>Process ID (supports <code>${PID}</code>)</td></tr>
+      </tbody>
+    </table>
+
+    <!-- LOGGING -->
+    <h2 id="logging">Logging</h2>
+<pre><code><span class="tok-key">logging</span>:
+  <span class="tok-key">level</span>: <span class="tok-s">"info"</span>    <span class="tok-c"># trace, debug, info, warn, error</span>
+  <span class="tok-key">format</span>: <span class="tok-s">"json"</span>   <span class="tok-c"># json, text</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>level</code></td><td>string</td><td><code>"info"</code></td><td>Log level: trace, debug, info, warn, error</td></tr>
+        <tr><td><code>format</code></td><td>string</td><td><code>"json"</code></td><td>Log format: json, text</td></tr>
+      </tbody>
+    </table>
+
+    <!-- TIMEZONE -->
+    <h2 id="timezone">Timezone</h2>
+<pre><code><span class="tok-key">timezone</span>: <span class="tok-s">"UTC"</span>  <span class="tok-c"># Timezone for RFC 3164 messages</span></code></pre>
+    <p>Used when an inbound RFC 3164 message lacks a timezone offset. Accepts any IANA timezone (<code>UTC</code>, <code>America/New_York</code>, <code>Europe/London</code>, <code>Asia/Tokyo</code>, …).</p>
+
+    <!-- UDP -->
+    <h2 id="udp">UDP listener</h2>
+    <p>RFC 5426 compliant datagram listener. Each datagram is one syslog message — never combined, never split.</p>
+<pre><code><span class="tok-key">udp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:514"</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable UDP listener</td></tr>
+        <tr><td><code>address</code></td><td>string</td><td><code>"0.0.0.0:514"</code></td><td>Listen address (host:port)</td></tr>
+      </tbody>
+    </table>
+    <h4>RFC compliance</h4>
+    <ul>
+      <li>Each UDP datagram = one syslog message (RFC 5426 §3)</li>
+      <li>No combining/splitting across datagrams</li>
+      <li>Message boundary = datagram boundary</li>
+    </ul>
+
+    <!-- TCP -->
+    <h2 id="tcp">TCP listener</h2>
+    <p>RFC 6587 compliant streaming listener with auto-detected framing per connection.</p>
+<pre><code><span class="tok-key">tcp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:514"</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable TCP listener</td></tr>
+        <tr><td><code>address</code></td><td>string</td><td><code>"0.0.0.0:514"</code></td><td>Listen address (host:port)</td></tr>
+      </tbody>
+    </table>
+    <h4>Framing detection</h4>
+    <ol>
+      <li><strong>Octet-counted</strong> (RFC 6587 §3) — first byte is digit 1–9, format <code>&lt;length&gt;&lt;message&gt;</code></li>
+      <li><strong>CRLF-terminated</strong> (RFC 6587 §4) — messages end with <code>\r\n</code></li>
+      <li><strong>Traditional</strong> — no framing, entire read = one message</li>
+    </ol>
+
+    <!-- TLS -->
+    <h2 id="tls">TLS listener</h2>
+    <p>RFC 5425 compliant TLS listener on the IANA-assigned port 6514.</p>
+<pre><code><span class="tok-key">tls</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">false</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:6514"</span>     <span class="tok-c"># RFC 5425 §6.1</span>
+  <span class="tok-key">cert_file</span>: <span class="tok-s">"certs/server.crt"</span>  <span class="tok-c"># PEM</span>
+  <span class="tok-key">key_file</span>:  <span class="tok-s">"certs/server.key"</span>  <span class="tok-c"># PEM</span>
+  <span class="tok-key">ca_file</span>:   ~                       <span class="tok-c"># null disables client cert verify</span>
+  <span class="tok-key">verify_client_cert</span>: <span class="tok-k">false</span>      <span class="tok-c"># mTLS</span>
+  <span class="tok-key">min_version</span>: <span class="tok-s">"TLS12"</span>
+  <span class="tok-key">max_version</span>: <span class="tok-s">"TLS13"</span>
+  <span class="tok-key">cipher_suites</span>:
+    - <span class="tok-s">"TLS13_AES_256_GCM_SHA384"</span>
+    - <span class="tok-s">"TLS13_CHACHA20_POLY1305_SHA256"</span>
+    - <span class="tok-s">"TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"</span></code></pre>
+
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable TLS listener</td></tr>
+        <tr><td><code>address</code></td><td>string</td><td><code>"0.0.0.0:6514"</code></td><td>IANA port 6514</td></tr>
+        <tr><td><code>cert_file</code></td><td>string</td><td><code>""</code></td><td>Server cert (PEM)</td></tr>
+        <tr><td><code>key_file</code></td><td>string</td><td><code>""</code></td><td>Server private key (PEM)</td></tr>
+        <tr><td><code>ca_file</code></td><td>string/null</td><td><code>null</code></td><td>CA file for client cert verify</td></tr>
+        <tr><td><code>verify_client_cert</code></td><td>bool</td><td><code>false</code></td><td>Require client cert (mTLS)</td></tr>
+        <tr><td><code>min_version</code></td><td>string</td><td><code>"TLS12"</code></td><td>Minimum TLS version</td></tr>
+        <tr><td><code>max_version</code></td><td>string</td><td><code>"TLS13"</code></td><td>Maximum TLS version</td></tr>
+        <tr><td><code>cipher_suites</code></td><td>list</td><td><code>[]</code></td><td>Allowed cipher suites</td></tr>
+      </tbody>
+    </table>
+
+    <h4>RFC compliance</h4>
+    <ul>
+      <li>Default port 6514 (RFC 5425 §6.1)</li>
+      <li>TLS version ≥ 1.2 (RFC 5425 §5.1)</li>
+      <li>AEAD cipher suites only (RFC 5425 §5.2.1)</li>
+      <li>ALPN protocol <code>"syslog"</code> (RFC 5425 §4.3.1)</li>
+      <li>Client cert verification when CA is configured</li>
+    </ul>
+
+    <blockquote><strong>Self-signed certs:</strong> if <code>cert_file</code> or <code>key_file</code> don't exist, the server can auto-generate a development pair on first start.</blockquote>
+
+    <!-- RELP -->
+    <h2 id="relp">RELP listener</h2>
+    <p>RFC 6587 §6 RELP (Reliable Event Logging Protocol) listener.</p>
+<pre><code><span class="tok-key">relp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">false</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:20514"</span>  <span class="tok-c"># IANA port 20514</span></code></pre>
+    <h4>Supported commands</h4>
+    <ul>
+      <li><code>SESS &lt;session-id&gt;</code> — start session</li>
+      <li><code>BEGIN &lt;seq-no&gt;</code> — begin reliable transmission</li>
+      <li><code>SUBMIT &lt;seq-no&gt;</code> — submit message</li>
+      <li><code>ABORT</code> — abort session</li>
+      <li><code>EXIT</code> — exit session</li>
+      <li><code>NOOP &lt;seq-no&gt;</code> — acknowledge</li>
+      <li><code>ERROR &lt;code&gt; &lt;reason&gt;</code> — error response</li>
+      <li><code>DONE &lt;seq-no&gt;</code> — batch done</li>
+    </ul>
+
+    <!-- FILE OUTPUT -->
+    <h2 id="file">File output</h2>
+<pre><code><span class="tok-key">outputs</span>:
+  <span class="tok-key">file</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">log_dir</span>: <span class="tok-s">"logs"</span>             <span class="tok-c"># supports ${CONFIG_DIR}</span>
+    <span class="tok-key">file_permissions</span>: <span class="tok-s">"0640"</span>     <span class="tok-c"># octal</span>
+    <span class="tok-key">rotation</span>:
+      <span class="tok-key">max_size_mb</span>: <span class="tok-n">100</span>
+      <span class="tok-key">max_files</span>: <span class="tok-n">30</span>
+      <span class="tok-key">compress</span>: <span class="tok-k">true</span>            <span class="tok-c"># gzip rotated files</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable file output</td></tr>
+        <tr><td><code>log_dir</code></td><td>string</td><td><code>"logs"</code></td><td>Log directory</td></tr>
+        <tr><td><code>file_permissions</code></td><td>string</td><td><code>"0640"</code></td><td>File mode (octal)</td></tr>
+        <tr><td><code>rotation.max_size_mb</code></td><td>u64</td><td><code>100</code></td><td>Rotate when file exceeds (MB)</td></tr>
+        <tr><td><code>rotation.max_files</code></td><td>usize</td><td><code>30</code></td><td>Rotated files to retain</td></tr>
+        <tr><td><code>rotation.compress</code></td><td>bool</td><td><code>true</code></td><td>Compress rotated files (gzip)</td></tr>
+      </tbody>
+    </table>
+    <p><strong>File naming:</strong> <code>{log_dir}/{facility}/{severity}/{YYYY-MM-DD}.log</code><br/>
+    Example: <code>logs/kern/crit/2024-04-01.log</code></p>
+
+    <!-- STDOUT -->
+    <h2 id="stdout">Stdout output</h2>
+<pre><code><span class="tok-key">outputs</span>:
+  <span class="tok-key">stdout</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">format</span>: <span class="tok-s">"json"</span>  <span class="tok-c"># json | syslog | syslog-structured</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable stdout output</td></tr>
+        <tr><td><code>format</code></td><td>string</td><td><code>"json"</code></td><td>Output format</td></tr>
+      </tbody>
+    </table>
+    <h4>Formats</h4>
+    <ul>
+      <li><code>json</code> — <code>{ "timestamp": …, "facility": …, "severity": …, "message": … }</code></li>
+      <li><code>syslog</code> — RFC 3164 (<code>&lt;PRI&gt;TIMESTAMP HOST APP[PROC]: MSG</code>)</li>
+      <li><code>syslog-structured</code> — RFC 5424 (<code>&lt;PRI&gt;VERSION …</code>)</li>
+    </ul>
+
+    <!-- OPENSEARCH -->
+    <h2 id="opensearch">OpenSearch output</h2>
+<pre><code><span class="tok-key">outputs</span>:
+  <span class="tok-key">opensearch</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">false</span>
+    <span class="tok-key">url</span>: <span class="tok-s">"http://localhost:9200"</span>
+    <span class="tok-key">index</span>: <span class="tok-s">"syslog-{YYYY.MM.dd}"</span>
+    <span class="tok-key">auth</span>:
+      <span class="tok-key">username</span>: <span class="tok-s">"admin"</span>
+      <span class="tok-key">password</span>: <span class="tok-s">"admin"</span>
+    <span class="tok-key">tls</span>:
+      <span class="tok-key">enabled</span>: <span class="tok-k">false</span>
+      <span class="tok-key">verify_certs</span>: <span class="tok-k">true</span>
+    <span class="tok-key">batch</span>:
+      <span class="tok-key">size_mb</span>: <span class="tok-n">10</span>
+      <span class="tok-key">flush_interval_ms</span>: <span class="tok-n">1000</span>
+    <span class="tok-key">retry</span>:
+      <span class="tok-key">max_retries</span>: <span class="tok-n">3</span>
+      <span class="tok-key">backoff_ms</span>: <span class="tok-n">1000</span></code></pre>
+
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable OpenSearch output</td></tr>
+        <tr><td><code>url</code></td><td>string</td><td><code>""</code></td><td>OpenSearch / Elasticsearch URL</td></tr>
+        <tr><td><code>index</code></td><td>string</td><td><code>""</code></td><td>Index pattern (strftime)</td></tr>
+        <tr><td><code>auth.username</code></td><td>string/null</td><td><code>null</code></td><td>Username (null = no auth)</td></tr>
+        <tr><td><code>auth.password</code></td><td>string/null</td><td><code>null</code></td><td>Password</td></tr>
+        <tr><td><code>tls.enabled</code></td><td>bool</td><td><code>false</code></td><td>TLS for upstream connection</td></tr>
+        <tr><td><code>tls.verify_certs</code></td><td>bool</td><td><code>true</code></td><td>Verify upstream cert</td></tr>
+        <tr><td><code>batch.size_mb</code></td><td>u64</td><td><code>10</code></td><td>Batch size before flush (MB)</td></tr>
+        <tr><td><code>batch.flush_interval_ms</code></td><td>u64</td><td><code>1000</code></td><td>Flush interval (ms)</td></tr>
+        <tr><td><code>retry.max_retries</code></td><td>usize</td><td><code>3</code></td><td>Max retries on failure</td></tr>
+        <tr><td><code>retry.backoff_ms</code></td><td>u64</td><td><code>1000</code></td><td>Retry backoff (ms)</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Document structure</h4>
+<pre><code>{
+  <span class="tok-key">"timestamp"</span>: <span class="tok-s">"2024-04-01T12:00:00Z"</span>,
+  <span class="tok-key">"facility"</span>: <span class="tok-s">"kern"</span>,
+  <span class="tok-key">"severity"</span>: <span class="tok-s">"info"</span>,
+  <span class="tok-key">"hostname"</span>: <span class="tok-s">"myhost"</span>,
+  <span class="tok-key">"app_name"</span>: <span class="tok-s">"myapp"</span>,
+  <span class="tok-key">"proc_id"</span>: <span class="tok-s">"1234"</span>,
+  <span class="tok-key">"msg_id"</span>: <span class="tok-s">"MSG-ID"</span>,
+  <span class="tok-key">"message"</span>: <span class="tok-s">"Test message"</span>,
+  <span class="tok-key">"structured_data"</span>: { … },
+  <span class="tok-key">"source_ip"</span>: <span class="tok-s">"192.168.1.1"</span>,
+  <span class="tok-key">"transport"</span>: <span class="tok-s">"udp"</span>,
+  <span class="tok-key">"ingest_timestamp"</span>: <span class="tok-s">"2024-04-01T12:00:05Z"</span>
+}</code></pre>
+
+    <!-- FORWARD -->
+    <h2 id="forward">Forward output</h2>
+<pre><code><span class="tok-key">outputs</span>:
+  <span class="tok-key">forward</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">false</span>
+    <span class="tok-key">mode</span>: <span class="tok-s">"rfc5424"</span>      <span class="tok-c"># rfc5424 | rfc3164 | raw</span>
+    <span class="tok-key">target</span>:
+      <span class="tok-key">host</span>: <span class="tok-s">"192.168.1.10"</span>
+      <span class="tok-key">port</span>: <span class="tok-n">514</span>
+    <span class="tok-key">batch</span>:
+      <span class="tok-key">size</span>: <span class="tok-n">100</span>
+      <span class="tok-key">flush_interval_ms</span>: <span class="tok-n">1000</span>
+    <span class="tok-key">retry</span>:
+      <span class="tok-key">max_retries</span>: <span class="tok-n">3</span>
+      <span class="tok-key">backoff_ms</span>: <span class="tok-n">1000</span></code></pre>
+
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable forward output</td></tr>
+        <tr><td><code>mode</code></td><td>string</td><td><code>"rfc5424"</code></td><td>Template format</td></tr>
+        <tr><td><code>target.host</code></td><td>string</td><td><code>""</code></td><td>Downstream host/IP</td></tr>
+        <tr><td><code>target.port</code></td><td>u16</td><td><code>514</code></td><td>Downstream port</td></tr>
+        <tr><td><code>batch.size</code></td><td>usize</td><td><code>100</code></td><td>Batch size</td></tr>
+        <tr><td><code>batch.flush_interval_ms</code></td><td>u64</td><td><code>1000</code></td><td>Flush interval (ms)</td></tr>
+        <tr><td><code>retry.max_retries</code></td><td>usize</td><td><code>3</code></td><td>Max retries</td></tr>
+        <tr><td><code>retry.backoff_ms</code></td><td>u64</td><td><code>1000</code></td><td>Retry backoff (ms)</td></tr>
+      </tbody>
+    </table>
+
+    <!-- MONITORING -->
+    <h2 id="monitoring">Monitoring</h2>
+<pre><code><span class="tok-key">monitoring</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">health</span>:
+    <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:9501"</span>
+  <span class="tok-key">prometheus</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">path</span>: <span class="tok-s">"/metrics"</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable monitoring subsystem</td></tr>
+        <tr><td><code>health.address</code></td><td>string</td><td><code>"0.0.0.0:9501"</code></td><td>Health endpoint address</td></tr>
+        <tr><td><code>prometheus.enabled</code></td><td>bool</td><td><code>false</code></td><td>Enable Prometheus exporter</td></tr>
+        <tr><td><code>prometheus.path</code></td><td>string</td><td><code>"/metrics"</code></td><td>Metrics path</td></tr>
+      </tbody>
+    </table>
+    <p>See the <a href="/api/">API reference</a> for endpoint details and the full metric catalogue.</p>
+
+    <!-- RATE LIMITING -->
+    <h2 id="rate-limiting">Rate limiting</h2>
+<pre><code><span class="tok-key">rate_limiting</span>:
+  <span class="tok-key">global</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">max_messages_per_second</span>: <span class="tok-n">10000</span>
+  <span class="tok-key">per_source</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">max_messages_per_second</span>: <span class="tok-n">100</span></code></pre>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>global.enabled</code></td><td>bool</td><td><code>false</code></td><td>Global rate limiting</td></tr>
+        <tr><td><code>global.max_messages_per_second</code></td><td>u64</td><td><code>10000</code></td><td>Global ceiling</td></tr>
+        <tr><td><code>per_source.enabled</code></td><td>bool</td><td><code>false</code></td><td>Per-source IP limit</td></tr>
+        <tr><td><code>per_source.max_messages_per_second</code></td><td>u64</td><td><code>100</code></td><td>Per-source ceiling</td></tr>
+      </tbody>
+    </table>
+
+    <!-- VARIABLES -->
+    <h2 id="variables">Variable expansion</h2>
+    <table>
+      <thead><tr><th>Variable</th><th>Description</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>${PID}</code></td><td>Process ID</td><td><code>1234</code></td></tr>
+        <tr><td><code>${CONFIG_DIR}</code></td><td>Directory containing <code>config.yaml</code></td><td><code>/etc/rsyslog-server</code></td></tr>
+      </tbody>
+    </table>
+<pre><code><span class="tok-key">outputs</span>:
+  <span class="tok-key">file</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">log_dir</span>: <span class="tok-s">"${CONFIG_DIR}/logs"</span>  <span class="tok-c"># → /etc/rsyslog-server/logs</span></code></pre>
+
+    <!-- EXAMPLES -->
+    <h2 id="example-minimal">Example — Minimal UDP</h2>
+<pre><code><span class="tok-key">global</span>:
+  <span class="tok-key">max_message_size</span>: <span class="tok-n">8192</span>
+
+<span class="tok-key">udp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:514"</span>
+
+<span class="tok-key">outputs</span>:
+  <span class="tok-key">stdout</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">format</span>: <span class="tok-s">"json"</span>
+
+<span class="tok-key">monitoring</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">health</span>:
+    <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:9501"</span></code></pre>
+
+    <h2 id="example-full">Example — Full TLS + File + OpenSearch</h2>
+<pre><code><span class="tok-key">global</span>:
+  <span class="tok-key">max_message_size</span>: <span class="tok-n">8192</span>
+
+<span class="tok-key">tls</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:6514"</span>
+  <span class="tok-key">cert_file</span>: <span class="tok-s">"certs/server.crt"</span>
+  <span class="tok-key">key_file</span>:  <span class="tok-s">"certs/server.key"</span>
+  <span class="tok-key">ca_file</span>:   <span class="tok-s">"certs/ca.crt"</span>
+  <span class="tok-key">verify_client_cert</span>: <span class="tok-k">true</span>
+
+<span class="tok-key">outputs</span>:
+  <span class="tok-key">file</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">log_dir</span>: <span class="tok-s">"logs"</span>
+    <span class="tok-key">rotation</span>:
+      <span class="tok-key">max_size_mb</span>: <span class="tok-n">100</span>
+      <span class="tok-key">compress</span>: <span class="tok-k">true</span>
+  <span class="tok-key">opensearch</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">url</span>: <span class="tok-s">"https://opensearch:9200"</span>
+    <span class="tok-key">index</span>: <span class="tok-s">"syslog-{YYYY.MM.dd}"</span>
+    <span class="tok-key">auth</span>:
+      <span class="tok-key">username</span>: <span class="tok-s">"admin"</span>
+      <span class="tok-key">password</span>: <span class="tok-s">"admin"</span>
+
+<span class="tok-key">monitoring</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">health</span>:
+    <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:9501"</span></code></pre>
+
+    <div style="margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--border); display: flex; gap: 12px; flex-wrap: wrap;">
+      <a href="/api/" class="btn btn-ghost">API reference →</a>
+      <a href="/" class="btn btn-ghost">← Back to home</a>
+    </div>
+
+  </article>
+</div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="brand">
+        <img src="/assets/logo/rsyslog-server.svg" alt="" />
+        <span>rsyslog<span class="accent">-</span>server</span>
+      </a>
+      <p>A modern, RFC-compliant syslog server written in Rust.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Docs</h4>
+      <a href="/api/">API reference</a>
+      <a href="/config/">Configuration</a>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <a href="https://github.com/rsyslog-server/rsyslog-server" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server/issues" target="_blank" rel="noopener">Issues</a>
+    </div>
+    <div class="footer-col">
+      <h4>Standards</h4>
+      <a href="https://www.rfc-editor.org/rfc/rfc5424" target="_blank" rel="noopener">RFC 5424</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc5425" target="_blank" rel="noopener">RFC 5425</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc6587" target="_blank" rel="noopener">RFC 6587</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>// rsyslog-server — Apache 2.0</span>
+    <span>built with <span style="color: var(--accent);">Rust</span></span>
+  </div>
+</footer>
+
+<script>
+  const links = document.querySelectorAll('.docs-sidebar a');
+  const headings = [...document.querySelectorAll('.docs-content [id]')];
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+      }
+    });
+  }, { rootMargin: '-100px 0px -70% 0px' });
+  headings.forEach(h => observer.observe(h));
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — rsyslog-server</title>
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/assets/logo/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <img src="/assets/logo/rsyslog-server.svg" alt="" />
+      <span>rsyslog<span class="accent">-</span>server</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/api/">API</a>
+      <a href="/config/">Config</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="container-narrow">
+      <div class="hero-badge"><span class="pulse" style="background:#ef4444;box-shadow:0 0 12px #ef4444;"></span> 404 · message dropped</div>
+      <h1><span class="gradient">no route to host</span></h1>
+      <p class="lede">The page you're looking for didn't make it through the parser. Maybe it was rate-limited, maybe it never existed.</p>
+      <div class="hero-cta">
+        <a href="/" class="btn btn-primary">← Back home</a>
+        <a href="/api/" class="btn btn-ghost">API reference</a>
+      </div>
+
+      <div class="hero-terminal" style="margin-top:48px;">
+        <div class="term-bar">
+          <span class="term-dot r"></span>
+          <span class="term-dot y"></span>
+          <span class="term-dot g"></span>
+          <span class="term-title">~/rsyslog-server</span>
+        </div>
+        <div class="term-body">
+          <span class="term-line term-prompt">curl -i https://rsyslog-server.github.io<span id="path"></span></span>
+          <span class="term-line term-out">HTTP/1.1 <span style="color:#ef4444;">404 Not Found</span></span>
+          <span class="term-line term-out">content-type: text/plain</span>
+          <span class="term-line term-out"></span>
+          <span class="term-line term-out">message dropped: reason=<span class="warn">parse_error</span><span class="term-cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.getElementById('path').textContent = location.pathname;
+</script>
+</body>
+</html>

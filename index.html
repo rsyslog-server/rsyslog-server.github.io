@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rsyslog-server — High-performance Rust syslog server</title>
+<meta name="description" content="A modern, RFC-compliant syslog server written in Rust. UDP, TCP, TLS, RELP. Prometheus metrics. OpenSearch, file, and forward outputs. Built for production.">
+<meta name="theme-color" content="#07090d">
+
+<meta property="og:title" content="rsyslog-server">
+<meta property="og:description" content="A modern, RFC-compliant syslog server written in Rust.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/assets/logo/rsyslog-server-512.png">
+
+<link rel="icon" href="/assets/logo/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/logo/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/logo/favicon-16.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <img src="/assets/logo/rsyslog-server.svg" alt="" />
+      <span>rsyslog<span class="accent">-</span>server</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#transports">Transports</a>
+      <a href="#quickstart">Quick Start</a>
+      <a href="/api/">API</a>
+      <a href="/config/">Config</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server" class="nav-cta" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container-narrow">
+      <div class="hero-badge"><span class="pulse"></span> v0.1.0 · Production-ready</div>
+      <h1>The syslog server,<br/><span class="gradient">rebuilt in Rust.</span></h1>
+      <p class="lede">
+        A blazingly fast, RFC-compliant syslog server with first-class observability.
+        UDP, TCP, TLS, and RELP listeners. Prometheus metrics. OpenSearch, file, and forward outputs.
+        All in a single static binary.
+      </p>
+      <div class="hero-cta">
+        <a href="#quickstart" class="btn btn-primary">
+          Get started
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="https://github.com/rsyslog-server/rsyslog-server" class="btn btn-ghost" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          View on GitHub
+        </a>
+      </div>
+
+      <div class="hero-terminal" role="img" aria-label="Terminal demo">
+        <div class="term-bar">
+          <span class="term-dot r"></span>
+          <span class="term-dot y"></span>
+          <span class="term-dot g"></span>
+          <span class="term-title">~/rsyslog-server</span>
+        </div>
+        <div class="term-body">
+          <span class="term-line term-comment"># start the server with your config</span>
+          <span class="term-line term-prompt">rsyslog-server --config config.yaml</span>
+          <span class="term-line term-out"><span class="ok">✓</span> UDP listener bound to <span class="info">0.0.0.0:514</span></span>
+          <span class="term-line term-out"><span class="ok">✓</span> TCP listener bound to <span class="info">0.0.0.0:514</span></span>
+          <span class="term-line term-out"><span class="ok">✓</span> TLS listener bound to <span class="info">0.0.0.0:6514</span> <span class="term-comment">(RFC 5425)</span></span>
+          <span class="term-line term-out"><span class="ok">✓</span> Prometheus exporter at <span class="info">/metrics</span></span>
+          <span class="term-line term-out"><span class="ok">✓</span> Health checks on <span class="info">:9501/healthz</span></span>
+          <span class="term-line term-out">  ready · accepting connections<span class="term-cursor"></span></span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value">4</div>
+          <div class="stat-label">Transports</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">5</div>
+          <div class="stat-label">RFCs supported</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">4</div>
+          <div class="stat-label">Output backends</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Memory-safe Rust</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">// What's inside</div>
+        <h2>Everything a syslog server should have.<br/>Nothing it shouldn't.</h2>
+        <p>Built from the ground up in Rust for predictable latency, low memory footprint, and modern operational ergonomics.</p>
+      </div>
+      <div class="grid">
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+          </div>
+          <h3>Multi-protocol ingest</h3>
+          <p>UDP, TCP, TLS, and RELP listeners. Auto-framing detection (octet-counted, CRLF, traditional) on TCP per connection.</p>
+          <span class="tag">RFC 5424 · 5425 · 5426 · 6587</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+          </div>
+          <h3>Prometheus-native</h3>
+          <p>First-class metrics endpoint exposing message rates, parse errors, connection counts, TLS handshakes, and bytes throughput.</p>
+          <span class="tag">/metrics · :9500</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          </div>
+          <h3>Liveness & readiness</h3>
+          <p>Kubernetes-friendly health probes that report failed subsystems, so orchestrators can route traffic with confidence.</p>
+          <span class="tag">/healthz · /readyz</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          </div>
+          <h3>OpenSearch shipping</h3>
+          <p>Built-in batched indexer with TLS, basic auth, configurable batch size and flush interval, plus exponential retry.</p>
+          <span class="tag">syslog-{YYYY.MM.dd}</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+          </div>
+          <h3>Smart file output</h3>
+          <p>Logs land at <code>{dir}/{facility}/{severity}/{date}.log</code>. Size-based rotation with gzip compression and retention.</p>
+          <span class="tag">facility · severity · date</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>mTLS-ready</h3>
+          <p>TLS 1.2/1.3 with AEAD ciphers, ALPN <code>"syslog"</code>, optional client cert verification, and self-signed cert auto-generation.</p>
+          <span class="tag">RFC 5425 compliant</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+          </div>
+          <h3>Rate limiting</h3>
+          <p>Two-tier protection: a global ceiling for the whole server, plus per-source-IP limits to contain noisy neighbours.</p>
+          <span class="tag">global + per-source</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M19 12l-4-4M19 12l-4 4"/><circle cx="5" cy="12" r="2"/></svg>
+          </div>
+          <h3>Forward & relay</h3>
+          <p>Send messages downstream as RFC 5424, RFC 3164, or raw. Batched with retry — perfect for SIEM pipelines.</p>
+          <span class="tag">rfc5424 · rfc3164 · raw</span>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="m9 11 2 2 4-4"/></svg>
+          </div>
+          <h3>One static binary</h3>
+          <p>Zero runtime dependencies. Drop the binary in, point at a YAML file, and you're shipping logs. Works on bare metal, VMs, and containers.</p>
+          <span class="tag">no JVM · no daemon set</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- TRANSPORTS -->
+  <section id="transports" style="padding-top: 40px;">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">// Transports</div>
+        <h2>Speak every dialect of syslog.</h2>
+        <p>Pick what your sources can emit. All four listeners can run side-by-side from the same config.</p>
+      </div>
+
+      <div class="tabs">
+        <div class="tab-bar" role="tablist">
+          <button class="tab active" data-tab="udp">UDP <span class="tab-port">:514</span></button>
+          <button class="tab" data-tab="tcp">TCP <span class="tab-port">:514</span></button>
+          <button class="tab" data-tab="tls">TLS <span class="tab-port">:6514</span></button>
+          <button class="tab" data-tab="relp">RELP <span class="tab-port">:20514</span></button>
+        </div>
+
+        <div class="tab-pane active" data-pane="udp">
+          <div>
+            <h3>UDP — fire-and-forget speed</h3>
+            <p>RFC 5426 compliant datagram listener. One datagram = one syslog message. No reassembly, no waiting — just raw throughput for high-volume sources that can tolerate occasional loss.</p>
+            <ul>
+              <li>RFC 5426 §3 strict boundaries</li>
+              <li>Source IP captured and tagged</li>
+              <li>Per-source rate limiting</li>
+            </ul>
+          </div>
+<pre><code><span class="tok-key">udp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:514"</span></code></pre>
+        </div>
+
+        <div class="tab-pane" data-pane="tcp">
+          <div>
+            <h3>TCP — reliable delivery</h3>
+            <p>RFC 6587 with auto-framing detection. The listener inspects the first byte of each connection to choose between octet-counted, CRLF-terminated, and traditional framing — no manual configuration.</p>
+            <ul>
+              <li>Octet-counted: <code>&lt;length&gt;&lt;message&gt;</code></li>
+              <li>CRLF-terminated streams</li>
+              <li>Traditional read-and-flush mode</li>
+            </ul>
+          </div>
+<pre><code><span class="tok-key">tcp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:514"</span></code></pre>
+        </div>
+
+        <div class="tab-pane" data-pane="tls">
+          <div>
+            <h3>TLS — encrypted in transit</h3>
+            <p>RFC 5425 compliant TLS listener on the IANA-assigned port 6514. TLS 1.2 minimum, AEAD ciphers only, and ALPN <code>"syslog"</code>. Optional mTLS for zero-trust deployments.</p>
+            <ul>
+              <li>TLS 1.2 / 1.3 with modern ciphers</li>
+              <li>Optional client cert verification</li>
+              <li>Auto-generated self-signed certs for dev</li>
+            </ul>
+          </div>
+<pre><code><span class="tok-key">tls</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:6514"</span>
+  <span class="tok-key">cert_file</span>: <span class="tok-s">"certs/server.crt"</span>
+  <span class="tok-key">key_file</span>:  <span class="tok-s">"certs/server.key"</span>
+  <span class="tok-key">verify_client_cert</span>: <span class="tok-k">true</span>
+  <span class="tok-key">min_version</span>: <span class="tok-s">"TLS12"</span></code></pre>
+        </div>
+
+        <div class="tab-pane" data-pane="relp">
+          <div>
+            <h3>RELP — guaranteed delivery</h3>
+            <p>RFC 6587 §6 RELP (Reliable Event Logging Protocol) listener. Full session lifecycle with sequenced submission and explicit acknowledgement — no message ever goes silently missing.</p>
+            <ul>
+              <li>SESS / BEGIN / SUBMIT / NOOP / EXIT</li>
+              <li>Sequence-numbered acknowledgement</li>
+              <li>Resilient to network blips</li>
+            </ul>
+          </div>
+<pre><code><span class="tok-key">relp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:20514"</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK START -->
+  <section id="quickstart">
+    <div class="container-narrow">
+      <div class="section-head">
+        <div class="eyebrow">// Quick start</div>
+        <h2>Up and running in 60 seconds.</h2>
+        <p>Pull, configure, run. No agents, no daemons, no sidecars to babysit.</p>
+      </div>
+
+      <div class="qs-tabs">
+        <button class="qs-tab active" data-qs="docker">Docker</button>
+        <button class="qs-tab" data-qs="cargo">Cargo</button>
+        <button class="qs-tab" data-qs="binary">Pre-built binary</button>
+        <button class="qs-tab" data-qs="config">Minimal config</button>
+      </div>
+
+      <div class="qs-pane active" data-qs-pane="docker">
+<pre><code><span class="tok-c"># pull and run with your config + log dir mounted</span>
+docker run -d --name rsyslog-server \
+  -p 514:514/udp -p 514:514/tcp \
+  -p 6514:6514 -p 9500:9500 -p 9501:9501 \
+  -v $(pwd)/config.yaml:/etc/rsyslog-server/config.yaml \
+  -v $(pwd)/logs:/var/log/rsyslog-server \
+  ghcr.io/rsyslog-server/rsyslog-server:latest</code></pre>
+      </div>
+
+      <div class="qs-pane" data-qs-pane="cargo">
+<pre><code><span class="tok-c"># build from source — Rust 1.75+ required</span>
+cargo install --git https://github.com/rsyslog-server/rsyslog-server
+
+<span class="tok-c"># or clone and run in dev mode</span>
+git clone https://github.com/rsyslog-server/rsyslog-server
+cd rsyslog-server
+cargo run --release -- --config config.yaml</code></pre>
+      </div>
+
+      <div class="qs-pane" data-qs-pane="binary">
+<pre><code><span class="tok-c"># grab the latest release for your platform</span>
+curl -L -o rsyslog-server \
+  https://github.com/rsyslog-server/rsyslog-server/releases/latest/download/rsyslog-server-linux-x86_64
+chmod +x rsyslog-server
+
+<span class="tok-c"># run it</span>
+./rsyslog-server --config config.yaml</code></pre>
+      </div>
+
+      <div class="qs-pane" data-qs-pane="config">
+<pre><code><span class="tok-c"># config.yaml — minimal example</span>
+<span class="tok-key">server</span>:
+  <span class="tok-key">hostname</span>: <span class="tok-s">"rsyslog-server.local"</span>
+
+<span class="tok-key">udp</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:514"</span>
+
+<span class="tok-key">outputs</span>:
+  <span class="tok-key">stdout</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">format</span>: <span class="tok-s">"json"</span>
+  <span class="tok-key">file</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+    <span class="tok-key">log_dir</span>: <span class="tok-s">"logs"</span>
+
+<span class="tok-key">monitoring</span>:
+  <span class="tok-key">enabled</span>: <span class="tok-k">true</span>
+  <span class="tok-key">health</span>:
+    <span class="tok-key">address</span>: <span class="tok-s">"0.0.0.0:9501"</span>
+  <span class="tok-key">prometheus</span>:
+    <span class="tok-key">enabled</span>: <span class="tok-k">true</span></code></pre>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top: 28px; flex-wrap: wrap;">
+        <a href="/config/" class="btn btn-ghost">Full configuration reference →</a>
+        <a href="/api/" class="btn btn-ghost">API & metrics →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="container">
+    <div class="cta-section">
+      <h2>Ship it.</h2>
+      <p>Open source. Apache 2.0. Built for operators who want syslog<br/>without the ceremony.</p>
+      <div class="hero-cta">
+        <a href="https://github.com/rsyslog-server/rsyslog-server" class="btn btn-primary" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+          Star on GitHub
+        </a>
+        <a href="https://github.com/rsyslog-server/rsyslog-server/issues" class="btn btn-ghost" target="_blank" rel="noopener">Report an issue</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="brand">
+        <img src="/assets/logo/rsyslog-server.svg" alt="" />
+        <span>rsyslog<span class="accent">-</span>server</span>
+      </a>
+      <p>A modern, RFC-compliant syslog server written in Rust. Built for operators.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Docs</h4>
+      <a href="/api/">API reference</a>
+      <a href="/config/">Configuration</a>
+      <a href="/config/#monitoring">Monitoring</a>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <a href="https://github.com/rsyslog-server/rsyslog-server" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="https://github.com/rsyslog-server/rsyslog-server/releases" target="_blank" rel="noopener">Releases</a>
+    </div>
+    <div class="footer-col">
+      <h4>Standards</h4>
+      <a href="https://www.rfc-editor.org/rfc/rfc5424" target="_blank" rel="noopener">RFC 5424</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc5425" target="_blank" rel="noopener">RFC 5425</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc5426" target="_blank" rel="noopener">RFC 5426</a>
+      <a href="https://www.rfc-editor.org/rfc/rfc6587" target="_blank" rel="noopener">RFC 6587</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>// rsyslog-server — Apache 2.0</span>
+    <span>built with <span style="color: var(--accent);">Rust</span></span>
+  </div>
+</footer>
+
+<script>
+  // Transport tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const id = t.dataset.tab;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === id));
+      document.querySelectorAll('.tab-pane').forEach(x => x.classList.toggle('active', x.dataset.pane === id));
+    });
+  });
+  // Quick start tabs
+  document.querySelectorAll('.qs-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const id = t.dataset.qs;
+      document.querySelectorAll('.qs-tab').forEach(x => x.classList.toggle('active', x.dataset.qs === id));
+      document.querySelectorAll('.qs-pane').forEach(x => x.classList.toggle('active', x.dataset.qsPane === id));
+    });
+  });
+</script>
+</body>
+</html>
